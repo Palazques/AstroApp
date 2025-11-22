@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gemini Geocentric Astrological Chart</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background-color: #f4f4f9;
+        }
+
+        .container {
+            display: flex;
+            width: 90%;
+            max-width: 1200px;
+            margin-top: 20px;
+        }
+
+        #input-controls {
+            width: 90%;
+            max-width: 1200px;
+            margin-top: 20px;
+            padding: 20px;
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        #input-controls form fieldset {
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            padding: 15px;
+        }
+
+        #input-controls label {
+            display: block;
+            margin-top: 10px;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        #input-controls input,
+        #input-controls select {
+            width: 100%;
+            padding: 8px;
+            margin-bottom: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+            cursor: pointer;
+        }
+
+        #selector-display~button[onclick*="toggleDropdown"] {
+            padding: 8px 12px;
+            margin-right: 5px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            background-color: #f0f0f0;
+            cursor: pointer;
+        }
+
+        #selector-display~button[onclick*="selectAllBodies"] {
+            padding: 8px 12px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            background-color: #4CAF50;
+            color: white;
+            cursor: pointer;
+        }
+
+        .selector-dropdown-content {
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            z-index: 10;
+            background-color: #fff;
+            border: 1px solid #ccc;
+            padding: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            max-height: 250px;
+            overflow-y: auto;
+            min-width: 250px;
+            margin-top: 5px;
+        }
+
+        .selector-dropdown-content label {
+            display: block;
+            margin-bottom: 5px;
+            cursor: pointer;
+        }
+
+        .selector-dropdown-content input[type="checkbox"] {
+            margin-right: 8px;
+        }
+
+        #input-controls button {
+            padding: 10px 15px;
+            margin: 5px;
+            border: none;
+            border-radius: 4px;
+            background-color: #4CAF50;
+            color: white;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        #input-controls button:hover {
+            background-color: #45a049;
+        }
+
+        #input-controls button:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+        }
+
+        #input-controls button[type="submit"] {
+            background-color: #2196F3;
+        }
+
+        #input-controls button[type="submit"]:hover {
+            background-color: #0b7dda;
+        }
+
+        #chart-area {
+            flex-shrink: 0;
+            margin-right: 30px;
+        }
+
+        #report-area {
+            flex-grow: 1;
+            padding: 20px;
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        h2 {
+            border-bottom: 2px solid #ccc;
+            padding-bottom: 10px;
+        }
+
+        #chart-container {
+            border: 1px solid #ccc;
+            background-color: #eee;
+            border-radius: 50%;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Geocentric Planet Positions & Gemini Interpretation</h1>
+
+    <div id="input-controls">
+        <h3>Chart Inputs</h3>
+        <form id="chart-form">
+            <fieldset>
+                <legend>Birth/Event Data (UTC)</legend>
+                <label for="view-mode">Visualization View:</label>
+                <select id="view-mode">
+                    <option value="chart">Astrological Chart Wheel (Ecliptic)</option>
+                    <option value="map">Geocentric Solar Map (Orbits)</option>
+                    <option value="heliomap">Heliocentric Solar Map (Sun-centered)</option>
+                </select>
+                <br><br>
+
+                <label>Planetary Bodies to Show:</label>
+                <div style="position: relative; display: inline-block; width: 100%;">
+                    <input type="text" id="selector-display" readonly value="10 Bodies Selected"
+                        onclick="toggleDropdown()">
+                    <button type="button" onclick="toggleDropdown()">▼</button>
+                    <button type="button" onclick="selectAllBodies(true)">Select All</button>
+                    <div id="body-selector-dropdown" class="selector-dropdown-content">
+                    </div>
+                </div>
+                <br><br>
+
+                <label for="datetime">Date & Time (UTC):</label>
+                <input type="datetime-local" id="datetime" required>
+
+                <label for="country">Country:</label>
+                <input type="text" id="country" value="United States" required>
+
+                <label for="region">State/Region (Optional):</label>
+                <input type="text" id="region" value="New York">
+
+                <label for="city">City:</label>
+                <input type="text" id="city" value="New York City" required>
+
+                <p>
+                    <button type="submit" id="calculate-btn">Calculate Specific Date</button>
+                    <button type="button" id="realtime-btn">Start Real-Time (Live) Chart</button>
+                </p>
+                <p>
+                    <button type="button" id="set-natal-btn">Set & Calculate Natal Chart</button>
+                    <button type="button" id="view-natal-btn" disabled>View Saved Natal Chart</button>
+                </p>
+
+                <!-- Data Sonification Controls -->
+                <fieldset>
+                    <legend>Data Sonification</legend>
+                    <p>Hear the planets based on their frequency and house position.</p>
+
+                    <!-- Mode Selector -->
+                    <label for="sonification-mode">Sonification Mode:</label>
+                    <select id="sonification-mode">
+                        <option value="natal">Natal Chart Only</option>
+                        <option value="transit">Daily Transit Only</option>
+                        <option value="both">Both (Natal + Transit)</option>
+                    </select>
+
+                    <!-- Play/Stop Buttons -->
+                    <div style="display: flex; gap: 10px; align-items: center; margin-top: 10px;">
+                        <button type="button" id="start-sonification-btn" style="background-color: #673AB7;">Play
+                            Sound</button>
+                        <button type="button" id="stop-sonification-btn" disabled
+                            style="background-color: #F44336;">Stop</button>
+                    </div>
+
+                    <!-- Transit Info Display -->
+                    <div id="transit-info" style="margin-top: 10px; font-size: 12px; color: #666; font-style: italic;">
+                        <!-- Will show current transit date when playing -->
+                    </div>
+
+                    <label style="margin-top: 15px;">Planets to Hear:</label>
+                    <div style="position: relative; display: inline-block; width: 100%;">
+                        <input type="text" id="audio-selector-display" readonly value="All Selected"
+                            onclick="toggleAudioDropdown()">
+                        <button type="button" onclick="toggleAudioDropdown()">▼</button>
+                        <div id="audio-selector-dropdown" class="selector-dropdown-content">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+                </fieldset>
+            </fieldset>
+        </form>
+    </div>
+    <div class="container">
+        <div id="chart-area">
+            <h2>Chart Wheel</h2>
+            <svg id="chart-container" width="500" height="500"></svg>
+        </div>
+
+        <div id="report-area">
+            <h2>Astrological Report (Generated by Gemini)</h2>
+            <div id="interpretation">Awaiting user input...</div>
+            <div id="chart-info"></div>
+        </div>
+    </div>
+    <script src="app.js"></script>
+</body>
+
+</html>
