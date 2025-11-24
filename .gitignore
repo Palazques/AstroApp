@@ -41,4 +41,5 @@ Thumbs.db
 *.log
 .env
 .env.local
+serviceAccountKey.json
 
